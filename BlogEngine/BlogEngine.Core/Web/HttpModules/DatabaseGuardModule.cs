@@ -53,6 +53,18 @@ namespace BlogEngine.Core.Web.HttpModules
             }
         }
 
+        private const string AnsweredKey = "gwn-store-guard-answered";
+
+        /// <summary>
+        /// True when this guard already answered the request because the data store is down. CompleteRequest skips later pipeline steps
+        /// but not the other handlers of the same event (and never EndRequest), so any module or Global.asax handler that reads the
+        /// data store checks this first and returns.
+        /// </summary>
+        public static bool Answered(HttpContext context)
+        {
+            return context != null && context.Items.Contains(AnsweredKey);
+        }
+
         private static void OnBeginRequest(object sender, EventArgs e)
         {
             var context = ((HttpApplication)sender).Context;
@@ -62,6 +74,7 @@ namespace BlogEngine.Core.Web.HttpModules
             if (string.Equals(request.AppRelativeCurrentExecutionFilePath, HealthPath, StringComparison.OrdinalIgnoreCase))
             {
                 var ok = Gate.Check(true);
+                context.Items[AnsweredKey] = true;
                 response.Clear();
                 response.StatusCode = ok ? 200 : 503;
                 response.ContentType = "application/json";
@@ -76,6 +89,7 @@ namespace BlogEngine.Core.Web.HttpModules
                 return;
             }
 
+            context.Items[AnsweredKey] = true;
             if (TryServeStaticFile(context))
             {
                 return;

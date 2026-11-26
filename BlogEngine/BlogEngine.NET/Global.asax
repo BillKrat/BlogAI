@@ -5,11 +5,14 @@
     void Application_BeginRequest(object sender, EventArgs e)
     {
         var app = (HttpApplication)sender;
+        // The data store guard already answered (the data store is down): nothing here may read it.
+        if (BlogEngine.Core.Web.HttpModules.DatabaseGuardModule.Answered(app.Context)) return;
         BlogEngineConfig.Initialize(app.Context);
     }
         
     void Application_PreRequestHandlerExecute(object sender, EventArgs e)
     {
+        if (BlogEngine.Core.Web.HttpModules.DatabaseGuardModule.Answered(((HttpApplication)sender).Context)) return;
         BlogEngineConfig.SetCulture(sender, e);
     }
 

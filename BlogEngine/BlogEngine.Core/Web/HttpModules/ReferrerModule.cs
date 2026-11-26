@@ -205,6 +205,7 @@
         private static void ContextBeginRequest(object sender, EventArgs e)
         {
             var context = ((HttpApplication)sender).Context;
+            if (DatabaseGuardModule.Answered(context)) { return; }
             if (!BlogSettings.Instance.EnableReferrerTracking) { return; }
 
             if (!context.Request.Path.ToUpperInvariant().Contains(".ASPX"))

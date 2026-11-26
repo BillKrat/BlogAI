@@ -48,6 +48,7 @@
         private static void ContextBeginRequest(object sender, EventArgs e)
         {
             var context = ((HttpApplication)sender).Context;
+            if (DatabaseGuardModule.Answered(context)) { return; }
             var path = context.Request.Path.ToUpperInvariant();
             var url = UrlRules.GetUrlWithQueryString(context).ToUpperInvariant();
 

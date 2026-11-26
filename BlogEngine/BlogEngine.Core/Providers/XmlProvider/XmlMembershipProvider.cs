@@ -638,8 +638,16 @@
 
             // Make sure we have permission to read the XML data source and
             // throw an exception if we don't
-            var permission = new FileIOPermission(FileIOPermissionAccess.Write, this.XmlFullyQualifiedPath);
-            permission.Demand();
+            // Reads the current blog from the data store; see XmlRoleProvider.Initialize for why a store that is down must not throw here.
+            try
+            {
+                var permission = new FileIOPermission(FileIOPermissionAccess.Write, this.XmlFullyQualifiedPath);
+                permission.Demand();
+            }
+            catch (System.Data.Common.DbException ex)
+            {
+                Utils.Log("XmlMembershipProvider could not check its file while the data store is down: " + ex.GetType().FullName);
+            }
 
             // Password Format
             if (config["passwordFormat"] == null)

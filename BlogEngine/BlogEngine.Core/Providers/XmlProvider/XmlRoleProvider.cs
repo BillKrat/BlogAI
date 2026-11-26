@@ -309,17 +309,28 @@
 
             // Make sure we have permission to read the XML data source and
             // throw an exception if we don't
-            var permission = new FileIOPermission(FileIOPermissionAccess.Write, this.XmlFullyQualifiedPath);
-            permission.Demand();
-
-            this.ReadMembershipDataStore();
-            if (!File.Exists(this.XmlFullyQualifiedPath))
+            // The path comes from the current blog, which is read from the data store. Roles.Initialize creates EVERY provider listed in
+            // the configuration, even one that is not the default, so a data store that is down must not make this provider throw: the
+            // failure is cached by ASP.NET for the life of the process and takes the whole site with it. The data store guard answers
+            // the requests meanwhile; this provider is not usable until the store answers and the process is recycled.
+            try
             {
-                this.AddUsersToRoles(this.userNames.ToArray(), this.defaultRolesToAdd);
-            }
+                var permission = new FileIOPermission(FileIOPermissionAccess.Write, this.XmlFullyQualifiedPath);
+                permission.Demand();
 
-            // Now that we know a xml file exists we can call it.
-            this.ReadRoleDataStore();
+                this.ReadMembershipDataStore();
+                if (!File.Exists(this.XmlFullyQualifiedPath))
+                {
+                    this.AddUsersToRoles(this.userNames.ToArray(), this.defaultRolesToAdd);
+                }
+
+                // Now that we know a xml file exists we can call it.
+                this.ReadRoleDataStore();
+            }
+            catch (System.Data.Common.DbException ex)
+            {
+                Utils.Log("XmlRoleProvider could not load while the data store is down: " + ex.GetType().FullName);
+            }
 
             // Throw an exception if unrecognized attributes remain
             if (config.Count > 0)
