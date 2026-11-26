@@ -130,6 +130,7 @@
       </providers>
     </siteMap>
     <httpModules>
+      <add name="DatabaseGuardModule" type="BlogEngine.Core.Web.HttpModules.DatabaseGuardModule, BlogEngine.Core"/>
       <add name="WwwSubDomainModule" type="BlogEngine.Core.Web.HttpModules.WwwSubDomainModule, BlogEngine.Core"/>
       <add name="UrlRewrite" type="BlogEngine.Core.Web.HttpModules.UrlRewrite, BlogEngine.Core"/>
       <add name="CompressionModule" type="BlogEngine.Core.Web.HttpModules.CompressionModule, BlogEngine.Core"/>
@@ -174,6 +175,7 @@
     -->
     <modules runAllManagedModulesForAllRequests="true">
       <remove name="WebDAVModule"/>
+      <add name="DatabaseGuardModule" type="BlogEngine.Core.Web.HttpModules.DatabaseGuardModule, BlogEngine.Core"/>
       <add name="WwwSubDomainModule" type="BlogEngine.Core.Web.HttpModules.WwwSubDomainModule, BlogEngine.Core"/>
       <add name="UrlRewrite" type="BlogEngine.Core.Web.HttpModules.UrlRewrite, BlogEngine.Core"/>
       <add name="CompressionModule" type="BlogEngine.Core.Web.HttpModules.CompressionModule, BlogEngine.Core"/>

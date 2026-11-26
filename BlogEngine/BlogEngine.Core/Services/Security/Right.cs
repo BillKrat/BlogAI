@@ -66,7 +66,8 @@ namespace BlogEngine.Core
         {
             //var context = ((HttpApplication)sender).Context;
 
-            EnsureBlogInstanceDataLoaded();
+            // Never fail the request here: DatabaseGuardModule answers 503 while the data store is down.
+            TryEnsureBlogInstanceDataLoaded();
         }
 
         /// <summary>
@@ -108,7 +109,9 @@ namespace BlogEngine.Core
 
             allRightInstances = allRights.AsReadOnly();
 
-            EnsureBlogInstanceDataLoaded();
+            // The data store may be down when the application starts (a rotated database password). A throw here would poison
+            // this type for the life of the process and every request would fail; instead the per-blog data is loaded on first use.
+            TryEnsureBlogInstanceDataLoaded();
 
             Blog.Saved += (s, e) =>
             {
@@ -542,6 +545,18 @@ namespace BlogEngine.Core
 
         #region "Properties"
 
+        private static void TryEnsureBlogInstanceDataLoaded()
+        {
+            try
+            {
+                EnsureBlogInstanceDataLoaded();
+            }
+            catch (Exception)
+            {
+                // The blog list could not be read (data store down). Retried on the next use.
+            }
+        }
+
         private static void EnsureBlogInstanceDataLoaded()
         {
             Blog blog = Blog.CurrentInstance;
@@ -572,6 +587,7 @@ namespace BlogEngine.Core
         {
             get
             {
+                EnsureBlogInstanceDataLoaded();
                 return _rolesWithRight[Blog.CurrentInstance.Id];
             }
         }
@@ -580,6 +596,7 @@ namespace BlogEngine.Core
         {
             get
             {
+                EnsureBlogInstanceDataLoaded();
                 return _readOnlyRoles[Blog.CurrentInstance.Id];
             }
         }

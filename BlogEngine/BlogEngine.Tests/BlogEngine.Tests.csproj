@@ -84,6 +84,7 @@
     <Compile Include="Fakes\FakeUsersRepository.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="WebApi\BlogControllerTests.cs" />
+    <Compile Include="WebApi\StartupGateTests.cs" />
     <Compile Include="WebApi\CategoryControllerTests.cs" />
     <Compile Include="WebApi\CommentControllerTests.cs" />
     <Compile Include="WebApi\CustomFieldsControllerTests.cs" />
