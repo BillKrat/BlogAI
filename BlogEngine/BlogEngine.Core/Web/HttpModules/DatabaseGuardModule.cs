@@ -46,6 +46,9 @@ namespace BlogEngine.Core.Web.HttpModules
                     // logging must never throw from the guard
                 }
 
+                // Also tell the new API, so the failure shows in its exception log (type only, never the message).
+                var current = HttpContext.Current;
+                StoreFailureReport.Send(ex, current != null ? current.Request.Url.ToString() : null);
                 return ex;
             }
         }
